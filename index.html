@@ -1,0 +1,342 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Did you melt?🐑🫠</title>
+
+  <style>
+    :root{
+      --bg1:#f4f5f7;
+      --bg2:#dfe3e8;
+      --card:#ffffffcc;
+      --text:#1f2328;
+      --muted:#5b616a;
+      --yes1:#2f343a;
+      --yes2:#4b525a;
+      --no:#e7e9ee;
+      --shadow:rgba(0,0,0,.18);
+    }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      overflow:hidden;
+      color:var(--text);
+    }
+
+    .card{
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      padding:28px;
+      border-radius:18px;
+      width:min(560px,92vw);
+      box-shadow:0 20px 60px var(--shadow);
+      text-align:center;
+    }
+
+    .emoji{
+      font-size:62px;
+      line-height:1;
+      margin-bottom:8px;
+      user-select:none;
+    }
+
+    h1{
+      font-size:26px;
+      margin:10px 0 18px;
+      letter-spacing:.2px;
+    }
+
+    .sub{
+      margin:-6px 0 16px;
+      font-size:14px;
+      color:var(--muted);
+    }
+
+    .buttons{
+      position:relative;
+      height:92px;
+      margin-top:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+    }
+
+    button{
+      border:none;
+      padding:14px 22px;
+      font-size:17px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:650;
+      box-shadow:0 10px 20px rgba(0,0,0,.12);
+      transition: transform .08s ease, filter .12s ease;
+    }
+    button:active{ transform: scale(.98); }
+
+    #yes{
+      background:linear-gradient(135deg,var(--yes1),var(--yes2));
+      color:white;
+    }
+    #no{
+      background:var(--no);
+      color:#222;
+      box-shadow:none;
+      border:1px solid rgba(0,0,0,.06);
+    }
+
+    .hint{
+      font-size:12px;
+      margin-top:12px;
+      opacity:.72;
+      color:var(--muted);
+    }
+
+    /* Modal / popup */
+    .popup{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background:rgba(0,0,0,.40);
+      padding:18px;
+    }
+
+    .modal{
+      background:white;
+      width:min(560px,94vw);
+      padding:22px 18px;
+      border-radius:18px;
+      text-align:center;
+      box-shadow:0 22px 60px rgba(0,0,0,.35);
+      border:1px solid rgba(0,0,0,.06);
+    }
+
+    .modal h2{
+      margin:6px 0 10px;
+      font-size:22px;
+    }
+
+    .modal p{
+      margin:0 0 16px;
+      font-size:16px;
+      line-height:1.35;
+      color:#2b2f35;
+    }
+
+    .modal .actions{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,var(--yes1),var(--yes2));
+      color:white;
+    }
+    .btn-ghost{
+      background:var(--no);
+      color:#222;
+      box-shadow:none;
+      border:1px solid rgba(0,0,0,.06);
+    }
+
+    /* Credit */
+    .credit{
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      opacity: .6;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: #2f343a;
+      user-select:none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card" id="card">
+    <div class="emoji">🐑🫠</div>
+    <h1>Mr shihad loyal sheepy showkat,<br>did you melt?🥺</h1>
+    <div class="sub">Choose wisely, bebiii.</div>
+
+    <div class="buttons">
+      <button id="yes">Yes 😌</button>
+      <button id="no">No 😒</button>
+    </div>
+
+    <div class="hint"> </div>
+  </div>
+
+  <!-- Main "ILY" popup -->
+  <div class="popup" id="lovePopup" aria-hidden="true">
+    <div class="modal">
+      <h2>🫠 AWWW MY BEBIIII</h2>
+      <p id="loveText">
+        I love you so so so much 🩶<br>
+        I’m really sorry for disappointing you, jaan.<br>
+        Please let me make it up to you. Come here, lemme give you little kissie on your cheek?🥺
+      </p>
+      <div class="actions">
+        <button class="btn-primary" id="closeLove">Okay bebii 💞</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question flow popup -->
+  <div class="popup" id="flowPopup" aria-hidden="true">
+    <div class="modal">
+      <h2 id="flowTitle">👀</h2>
+      <p id="flowQuestion">Question goes here</p>
+      <div class="actions" id="flowActions"></div>
+    </div>
+  </div>
+
+  <div class="credit">developed by radiyah cute nashrah 🩶</div>
+
+  <script>
+    const yesBtn = document.getElementById("yes");
+    const noBtn  = document.getElementById("no");
+
+    const lovePopup = document.getElementById("lovePopup");
+    const closeLove = document.getElementById("closeLove");
+
+    const flowPopup   = document.getElementById("flowPopup");
+    const flowTitle   = document.getElementById("flowTitle");
+    const flowQuestion= document.getElementById("flowQuestion");
+    const flowActions = document.getElementById("flowActions");
+
+    // Your cute "No" journey (6 steps + final message)
+    const steps = [
+      {
+        title: "🥺 waittt",
+        q: "Are you sure you did not melt bebiii? 🐑🫠",
+        melt: "Aww okay, I’m melted 🫠",
+        stay: "Yes sure 😤"
+      },
+      {
+        title: "uffoo think again",
+        q: "You should give it another thought, I’m just a bebiii 🥺",
+        melt: "Okay jaanii, melted 🫠",
+        stay: "Nope 😐"
+      },
+      {
+        title: "🥹 pleaseeeeeeee?",
+        q: "What if I treat you with bfc & naan & icee creaaam and give extra huggies & kissies? 🩶",
+        melt: "Okay fine, melted 🫠",
+        stay: "Still no 😑"
+      },
+      {
+        title: "😔",
+        q: "Bebiii I hate when you’re upset, can we be okay pleaseee? 🩶",
+        melt: "Okay okay, melted 🫠",
+        stay: "Not yet 😶"
+      },
+      {
+        title: "🥺 last chance",
+        q: "Uhu leave it and smile nah, I’ll behave promise, Deal? 🤝",
+        melt: "Deal. Melted 🫠",
+        stay: "No deal 😒"
+      },
+      {
+        title: "🙃 uhhh oh",
+        q: "Okay now you’re just being fridge er butter, melt please 😭",
+        melt: "Okayyy melted 🫠",
+        stay: "Still solid 🧊"
+      }
+    ];
+
+    function showLove(){
+      flowPopup.style.display = "none";
+      lovePopup.style.display = "flex";
+      lovePopup.setAttribute("aria-hidden","false");
+    }
+
+    function closeAll(){
+      lovePopup.style.display = "none";
+      flowPopup.style.display = "none";
+      lovePopup.setAttribute("aria-hidden","true");
+      flowPopup.setAttribute("aria-hidden","true");
+    }
+
+    function renderStep(i){
+      flowPopup.style.display = "flex";
+      flowPopup.setAttribute("aria-hidden","false");
+
+      const step = steps[i];
+      flowTitle.textContent = step.title;
+      flowQuestion.textContent = step.q;
+
+      // clear old buttons
+      flowActions.innerHTML = "";
+
+      const meltBtn = document.createElement("button");
+      meltBtn.className = "btn-primary";
+      meltBtn.textContent = step.melt;
+      meltBtn.onclick = showLove;
+
+      const stayBtn = document.createElement("button");
+      stayBtn.className = "btn-ghost";
+      stayBtn.textContent = step.stay;
+      stayBtn.onclick = () => {
+        const next = i + 1;
+        if(next < steps.length){
+          renderStep(next);
+        } else {
+          renderFinal();
+        }
+      };
+
+      flowActions.appendChild(meltBtn);
+      flowActions.appendChild(stayBtn);
+    }
+
+    function renderFinal(){
+      flowTitle.textContent = "😈 plot twist";
+      flowQuestion.innerHTML =
+        "Okay enough pumkpin you reached the end<br>" +
+        "Looks like you’re trying very hard, but there’s literally no other option left now.<br>" +
+        "<b>Just melt huh. 🫠</b>";
+
+      flowActions.innerHTML = "";
+
+      const onlyBtn = document.createElement("button");
+      onlyBtn.className = "btn-primary";
+      onlyBtn.textContent = "Fineee… I melt 🫠";
+      onlyBtn.onclick = showLove;
+
+      flowActions.appendChild(onlyBtn);
+    }
+
+    // Events
+    yesBtn.onclick = showLove;
+    noBtn.onclick  = () => renderStep(0);
+
+    closeLove.onclick = closeAll;
+
+    // Close when clicking the dimmed background (optional cozy UX)
+    [lovePopup, flowPopup].forEach(p => {
+      p.addEventListener("click", (e) => {
+        if(e.target === p) closeAll();
+      });
+    });
+  </script>
+
+</body>
+</html>
